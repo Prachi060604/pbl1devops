@@ -1,0 +1,31 @@
+# k8s/deployment.yaml
+# Jenkins replaces IMAGE_PLACEHOLDER with the real image:tag at deploy time
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cicd-demo-app
+  labels:
+    app: cicd-demo-app
+spec:
+  replicas: 2                          # Run 2 pods for basic redundancy
+  selector:
+    matchLabels:
+      app: cicd-demo-app
+  template:
+    metadata:
+      labels:
+        app: cicd-demo-app
+    spec:
+      containers:
+        - name: cicd-demo-app
+          image: IMAGE_PLACEHOLDER      # ← replaced by sed in Jenkinsfile
+          imagePullPolicy: Always       # always pull the latest pushed image
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
